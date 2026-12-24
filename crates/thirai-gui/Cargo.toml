@@ -1,0 +1,20 @@
+[package]
+name = "thirai-gui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow.workspace = true
+thirai-backend-web = { path = "../thirai-backend-web" }
+thirai-client = { path = "../thirai-client" }
+thirai-core = { path = "../thirai-core" }
+gpui-kit = "1.1"
+
+[dev-dependencies]
+gpui-kit = { version = "1.1", features = ["test-support"] }
+serde_json.workspace = true
+uuid.workspace = true

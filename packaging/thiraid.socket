@@ -1,0 +1,9 @@
+[Unit]
+Description=Thirai screen casting daemon socket
+
+[Socket]
+ListenStream=%t/thirai/thiraid.sock
+SocketMode=0600
+
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,13 @@
+[Unit]
+Description=Thirai screen casting daemon
+After=graphical-session.target pipewire.service wireplumber.service
+Wants=pipewire.service
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/thiraid
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,16 @@
+[package]
+name = "thirai-capture"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ashpd.workspace = true
+thirai-core = { path = "../thirai-core" }
+futures.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true

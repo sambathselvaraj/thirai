@@ -1,0 +1,34 @@
+[package]
+name = "thiraid"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow.workspace = true
+ashpd.workspace = true
+thirai-backend-cast = { path = "../thirai-backend-cast" }
+thirai-backend-dlna = { path = "../thirai-backend-dlna" }
+thirai-backend-miracast = { path = "../thirai-backend-miracast" }
+thirai-backend-web = { path = "../thirai-backend-web" }
+thirai-capture = { path = "../thirai-capture" }
+thirai-client = { path = "../thirai-client" }
+thirai-core = { path = "../thirai-core" }
+thirai-discovery = { path = "../thirai-discovery" }
+thirai-http = { path = "../thirai-http" }
+thirai-media = { path = "../thirai-media" }
+futures.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+async-trait.workspace = true

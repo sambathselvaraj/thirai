@@ -1,0 +1,21 @@
+[package]
+name = "thirai-media"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bytes.workspace = true
+thirai-capture = { path = "../thirai-capture" }
+thirai-core = { path = "../thirai-core" }
+gstreamer.workspace = true
+gstreamer-app.workspace = true
+gstreamer-video.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+uuid.workspace = true

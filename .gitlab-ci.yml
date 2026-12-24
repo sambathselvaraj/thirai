@@ -1,0 +1,30 @@
+stages:
+  - lint
+  - test
+  - build
+  - audit
+
+variables:
+  CARGO_TERM_COLOR: always
+
+lint:
+  stage: lint
+  script:
+    - cargo fmt --all -- --check
+    - cargo clippy --workspace --all-targets -- -D warnings
+
+test:
+  stage: test
+  script:
+    - cargo test --workspace
+
+build:
+  stage: build
+  script:
+    - cargo build --workspace --release
+
+audit:
+  stage: audit
+  allow_failure: true
+  script:
+    - cargo deny check

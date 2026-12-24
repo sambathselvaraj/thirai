@@ -1,0 +1,16 @@
+[package]
+name = "thirai-client"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+thirai-core = { path = "../thirai-core" }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+uuid.workspace = true

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thirai — Web Receiver</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d12;
+      --panel: #151923;
+      --accent: #3b82f6;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overflow: hidden;
+    }
+    #stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+    }
+    #hud {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .pill {
+      pointer-events: auto;
+      background: rgba(21, 25, 35, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    button {
+      pointer-events: auto;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:focus-visible {
+      outline: 3px solid #93c5fd;
+      outline-offset: 2px;
+    }
+    #pin-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(11, 13, 18, 0.92);
+    }
+    #pin-card {
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 32px;
+      max-width: 420px;
+      width: 90%;
+      text-align: center;
+    }
+    #pin-input {
+      width: 100%;
+      margin: 16px 0;
+      padding: 14px;
+      font-size: 24px;
+      letter-spacing: 0.3em;
+      text-align: center;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #0b0d12;
+      color: var(--text);
+    }
+    #pin-err {
+      color: #f87171;
+      min-height: 1.2em;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <video id="video" autoplay muted playsinline></video>
+    <div id="hud">
+      <div class="pill" id="status-text">Connecting...</div>
+      <div class="pill">
+        <button id="unmute-btn" type="button">Unmute</button>
+        <button id="fs-btn" type="button">Fullscreen</button>
+      </div>
+    </div>
+    <div id="pin-overlay">
+      <div id="pin-card">
+        <h2>Enter Thirai PIN</h2>
+        <p style="color: var(--muted)">Enter the 4-digit PIN shown on the host terminal.</p>
+        <input id="pin-input" type="tel" maxlength="6" inputmode="numeric" autocomplete="off" />
+        <div id="pin-err"></div>
+        <button id="pin-submit" type="button">Connect</button>
+      </div>
+    </div>
+  </div>
+  <!-- hls.js 1.7.5, Apache-2.0 (see hls.LICENSE) -->
+  <script src="/static/hls.min.js"></script>
+  <script>
+    (function () {
+      const parts = window.location.pathname.split("/").filter(Boolean);
+      const token = parts[1];
+      const video = document.getElementById("video");
+      const statusText = document.getElementById("status-text");
+      const pinOverlay = document.getElementById("pin-overlay");
+      const pinInput = document.getElementById("pin-input");
+      const pinErr = document.getElementById("pin-err");
+      const pinSubmit = document.getElementById("pin-submit");
+      const unmuteBtn = document.getElementById("unmute-btn");
+      const fsBtn = document.getElementById("fs-btn");
+
+      let hlsInstance = null;
+      let playing = false;
+
+      unmuteBtn.addEventListener("click", () => {
+        video.muted = !video.muted;
+        unmuteBtn.textContent = video.muted ? "Unmute" : "Mute";
+      });
+
+      fsBtn.addEventListener("click", () => {
+        if (!document.fullscreenElement) {
+          document.getElementById("stage").requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      });
+
+      function startHls(hlsUrl) {
+        if (playing) return;
+        playing = true;
+        statusText.textContent = "Buffering HLS...";
+        if (video.canPlayType("application/vnd.apple.mpegurl")) {
+          video.src = hlsUrl;
+          video.play().catch(() => {});
+        } else if (window.Hls && window.Hls.isSupported()) {
+          hlsInstance = new window.Hls({ lowLatencyMode: true, liveSyncDurationCount: 2 });
+          hlsInstance.loadSource(hlsUrl);
+          hlsInstance.attachMedia(video);
+          hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => {
+            video.play().catch(() => {});
+          });
+          hlsInstance.on(window.Hls.Events.ERROR, (_, data) => {
+            if (data.fatal) {
+              statusText.textContent = "Stream interrupted, retrying...";
+              playing = false;
+              hlsInstance.destroy();
+              setTimeout(() => pollStatus(), 1500);
+            }
+          });
+        } else {
+          statusText.textContent = "Browser lacks HLS playback support";
+        }
+      }
+
+      video.addEventListener("playing", () => {
+        const res = video.videoWidth && video.videoHeight ? ` (${video.videoWidth}x${video.videoHeight})` : "";
+        statusText.textContent = "Live" + res;
+      });
+
+      async function submitPin() {
+        pinErr.textContent = "";
+        const res = await fetch(`/r/${token}/pin`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pin: pinInput.value.trim() }),
+        });
+        if (res.ok) {
+          pinOverlay.style.display = "none";
+          pollStatus();
+        } else {
+          pinErr.textContent = "Incorrect PIN";
+        }
+      }
+
+      pinSubmit.addEventListener("click", submitPin);
+      pinInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") submitPin();
+      });
+
+      async function pollStatus() {
+        try {
+          const res = await fetch(`/r/${token}/status`);
+          if (!res.ok) {
+            statusText.textContent = "Session ended";
+            return;
+          }
+          const st = await res.json();
+          if (st.pin_required && !st.pin_confirmed) {
+            pinOverlay.style.display = "flex";
+            statusText.textContent = "Waiting for PIN";
+            setTimeout(pollStatus, 1500);
+            return;
+          }
+          pinOverlay.style.display = "none";
+          if (st.hls_ready) {
+            startHls(st.hls_url);
+          } else {
+            statusText.textContent = "Waiting for stream...";
+            setTimeout(pollStatus, 600);
+          }
+        } catch {
+          statusText.textContent = "Reconnecting...";
+          setTimeout(pollStatus, 1500);
+        }
+      }
+
+      pollStatus();
+    })();
+  </script>
+</body>
+</html>

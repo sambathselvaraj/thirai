@@ -1,0 +1,9 @@
+target/
+dist/
+*.log
+.env
+*.key
+.idea/
+.zed/
+*.pcap
+*.pcapng

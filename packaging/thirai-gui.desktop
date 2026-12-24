@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Thirai
+Comment=Show your screen on a TV or in a browser
+Exec=thirai-gui
+Icon=video-display
+Terminal=false
+Categories=AudioVideo;Video;
+Keywords=cast;screen;mirror;tv;chromecast;miracast;dlna;
+StartupWMClass=thirai-gui

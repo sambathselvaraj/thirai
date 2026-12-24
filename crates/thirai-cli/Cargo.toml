@@ -1,0 +1,19 @@
+[package]
+name = "thirai-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "thirai"
+path = "src/main.rs"
+
+[dependencies]
+thirai-backend-web = { path = "../thirai-backend-web" }
+thirai-client = { path = "../thirai-client" }
+thirai-core = { path = "../thirai-core" }
+clap.workspace = true
+comfy-table.workspace = true

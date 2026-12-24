@@ -1,0 +1,29 @@
+[[quirk]]
+match = { manufacturer = "Samsung", model = "UE.*" }
+backend = "dlna"
+http_content_type = "video/mpeg"
+send_content_features = true
+didl_class = "object.item.videoItem"
+max_h264_level = "4.1"
+audio = "aac"
+url_suffix = ".ts"
+
+[[quirk]]
+match = { manufacturer = "LG", model = ".*webOS.*" }
+backend = "dlna"
+http_content_type = "video/mp2t"
+send_content_features = true
+didl_class = "object.item.videoItem"
+max_h264_level = "4.1"
+audio = "aac"
+url_suffix = ".ts"
+
+[[quirk]]
+match = { manufacturer = "Sony", model = "BRAVIA.*" }
+backend = "dlna"
+http_content_type = "video/mpeg"
+send_content_features = true
+didl_class = "object.item.videoItem"
+max_h264_level = "4.1"
+audio = "aac"
+url_suffix = ".ts"

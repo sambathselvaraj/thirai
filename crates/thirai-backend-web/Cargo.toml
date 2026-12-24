@@ -1,0 +1,16 @@
+[package]
+name = "thirai-backend-web"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+async-trait.workspace = true
+thirai-core = { path = "../thirai-core" }
+futures.workspace = true
+qrcode.workspace = true
+tokio.workspace = true
+tokio-stream.workspace = true
